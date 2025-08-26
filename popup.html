@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WCAG Color Helper</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <h1>WCAG Color Helper</h1>
+  </header>
+
+  <main>
+    <fieldset>
+      <label><input type="checkbox" id="fixContrast"> Fix text contrast</label>
+      <label><input type="checkbox" id="colorblindSafe"> Colorblind-safe remap</label>
+      <label><input type="checkbox" id="underlineLinks"> Underline links</label>
+      <label><input type="checkbox" id="focusOutline"> Visible focus outlines</label>
+    </fieldset>
+
+    <div class="buttons">
+      <button id="applyBtn" class="primary">Apply</button>
+      <button id="resetBtn" class="secondary">Reset</button>
+    </div>
+
+    <p class="note">Tip: Some pages (e.g., chrome://, Web Store) block extensions. Try a normal site if Apply fails.</p>
+  </main>
+
+  <footer>
+    <small>No data collection. Settings saved to your browser only.</small>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

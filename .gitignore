@@ -1,0 +1,10 @@
+# Ignore Chrome extension pack files
+*.crx
+*.pem
+
+# Node dependencies (if you add build tools later)
+node_modules/
+
+# OS junk
+.DS_Store
+Thumbs.db
