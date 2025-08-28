@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Colorblindness Test Page — Original vs. Colorblind-Friendly</title>
+<style>
+  /* ===== Base + Layout ===== */
+  :root{
+    --bg: #ffffff;
+    --ink: #222;
+    --muted: #6b7280;
+    --panel: #fafafa;
+    --border: #e5e7eb;
+
+    /* Problematic “Original” palette (typical red/green, low-contrast) */
+    --o-red:   #E53935;
+    --o-green: #2E7D32;
+    --o-blue:  #1A73E8;
+    --o-yellow:#FFC400;
+    --o-gray:  #888;
+    --o-lowtext:#9AA1A6; /* intentionally low contrast */
+
+    /* Colorblind-friendly palette (Wong/ColorBrewer-inspired) */
+    --c-blue:   #0072B2;
+    --c-sky:    #56B4E9;
+    --c-green:  #009E73;
+    --c-yellow: #F0E442;
+    --c-orange: #E69F00;
+    --c-red:    #D55E00; /* vermillion */
+    --c-purple: #CC79A7;
+
+    --focus: #005FCC;
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; background:var(--bg); color:var(--ink); font-family: system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial; }
+  header{ padding:20px; border-bottom:1px solid var(--border); background:var(--panel); }
+  header h1{ margin:0 0 6px; font-size:22px; }
+  header p{ margin:0; color:var(--muted); }
+
+  .wrap{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:16px;
+    padding:20px;
+  }
+  .col{
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:#fff;
+    overflow:hidden;
+  }
+  .col header{
+    border-bottom:1px solid var(--border);
+    background:#fff;
+  }
+  .col header h2{
+    margin:0; font-size:18px;
+  }
+
+  .section{
+    padding:16px 16px 6px;
+    border-top:1px dashed var(--border);
+  }
+  .section:first-of-type{ border-top:none; }
+  .section h3{
+    margin:0 0 10px; font-size:16px; color:#111;
+  }
+  .row{ display:flex; flex-wrap: wrap; gap:10px; align-items:center; }
+
+  /* ===== Shared UI primitives ===== */
+  .badge{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:6px 10px; font-size:13px; border-radius:999px;
+    color:#fff; border:1px solid transparent;
+  }
+  .btn{
+    display:inline-block; padding:8px 14px; font-weight:600;
+    border-radius:10px; border:1px solid var(--border);
+    background:#fff; color:#111; text-decoration:none;
+  }
+  .btn:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+
+  .alert{
+    padding:10px 12px; border-radius:10px; border:1px solid transparent;
+    background:#fff; color:#111; display:flex; align-items:flex-start; gap:8px;
+  }
+  .alert .ico{ font-weight:900; font-size:14px; }
+  .pill{ padding:3px 8px; border-radius:999px; font-size:12px; border:1px solid transparent; }
+
+  .swatches{ display:flex; gap:8px; flex-wrap:wrap; }
+  .sw{ width:38px; height:24px; border-radius:6px; border:1px solid var(--border); }
+
+  .legend{ display:flex; gap:14px; flex-wrap:wrap; }
+  .legend .dot{ width:14px; height:14px; border-radius:3px; border:1px solid rgba(0,0,0,.15); display:inline-block; vertical-align:middle; margin-right:6px; }
+
+  .bars{ display:flex; gap:8px; align-items:flex-end; height:90px; }
+  .bar{ width:32px; border-radius:6px 6px 0 0; background:#ddd; border:1px solid var(--border); }
+
+  .table{ border-collapse:separate; border-spacing:0; border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+  .table th, .table td{ padding:8px 10px; border-bottom:1px solid var(--border); font-size:13px; }
+  .table tr:last-child td{ border-bottom:none; }
+
+  input[type="text"], select{
+    padding:8px 10px; border:1px solid var(--border); border-radius:8px; width:240px;
+    outline:none;
+  }
+  input[type="text"]:focus, select:focus{ outline:3px solid var(--focus); outline-offset:1px; }
+
+  a{ color: var(--o-blue); text-decoration:none; }
+  .safe a{ color: var(--c-blue); text-decoration: underline; }
+
+  /* ===== Patterns (non-color cues) ===== */
+  .stripe{
+    background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.25) 0 6px, rgba(0,0,0,.08) 6px 12px);
+  }
+  .dotty{
+    background-image: radial-gradient(rgba(255,255,255,.2) 20%, transparent 21%),
+                      radial-gradient(rgba(0,0,0,.08) 20%, transparent 21%);
+    background-position: 0 0, 6px 6px;
+    background-size: 12px 12px;
+  }
+
+  /* ===== LEFT COLUMN: Original mapping ===== */
+  .orig .low-contrast{ color: var(--o-lowtext); }
+  .orig .badge--ok     { background: var(--o-green); }
+  .orig .badge--error  { background: var(--o-red); }
+  .orig .badge--warn   { background: var(--o-yellow); color:#222; }
+  .orig .btn--primary  { background: var(--o-blue); color:#fff; border-color: var(--o-blue); }
+  .orig .btn--danger   { background: var(--o-red); color:#fff; border-color: var(--o-red); }
+  .orig .alert--ok     { border-color: var(--o-green); background: #E9F5EE; }
+  .orig .alert--error  { border-color: var(--o-red);   background: #FDECEC; }
+  .orig .alert--warn   { border-color: var(--o-yellow);background: #FFF8E1; }
+  .orig .pill--a { background: var(--o-red); color:#fff; }
+  .orig .pill--b { background: var(--o-green); color:#fff; }
+  .orig .pill--c { background: var(--o-blue); color:#fff; }
+  .orig .sw-red   { background: var(--o-red); }
+  .orig .sw-green { background: var(--o-green); }
+  .orig .sw-blue  { background: var(--o-blue); }
+  .orig .sw-yellow{ background: var(--o-yellow); }
+  .orig .sw-gray  { background: var(--o-gray); }
+  .orig .lg-red   { background: var(--o-red); }
+  .orig .lg-green { background: var(--o-green); }
+  .orig .lg-blue  { background: var(--o-blue); }
+
+  .orig .bar--a { height:50px; background: var(--o-red); border-color: var(--o-red); }
+  .orig .bar--b { height:80px; background: var(--o-green); border-color: var(--o-green); }
+  .orig .bar--c { height:35px; background: var(--o-blue); border-color: var(--o-blue); }
+
+  .orig .hm-3 { background: var(--o-red); color:#fff; }
+  .orig .hm-2 { background: var(--o-yellow); }
+  .orig .hm-1 { background: var(--o-green); color:#fff; }
+
+  /* ===== RIGHT COLUMN: Colorblind-friendly remap + non-color cues ===== */
+  .safe .low-contrast{ color: #2f3941; } /* improved contrast */
+  .safe .badge--ok     { background: var(--c-green); }
+  .safe .badge--error  { background: var(--c-orange); } /* orange instead of red */
+  .safe .badge--warn   { background: var(--c-yellow); color:#222; border-color: rgba(0,0,0,.2); }
+  .safe .btn--primary  { background: var(--c-blue);  color:#fff; border-color: var(--c-blue); }
+  .safe .btn--danger   { background: var(--c-orange);color:#fff; border-color: var(--c-orange); }
+
+  .safe .alert--ok     { border-color: var(--c-green);  background: #E9F6F1; }
+  .safe .alert--error  { border-color: var(--c-orange); background: #FFF3E3; }
+  .safe .alert--warn   { border-color: var(--c-yellow); background: #FFFBE6; }
+
+  /* Add icons (non-color cues) */
+  .safe .alert--ok   .ico::before { content:"✔ "; }
+  .safe .alert--error. ico::before,
+  .safe .alert--error .ico::before{ content:"✖ "; }
+  .safe .alert--warn .ico::before { content:"⚠ "; }
+
+  /* Distinct shapes/patterns for categories */
+  .safe .pill--a { background: var(--c-orange); color:#fff; }
+  .safe .pill--b { background: var(--c-green);  color:#fff; }
+  .safe .pill--c { background: var(--c-sky);    color:#111; border-color: rgba(0,0,0,.2); }
+
+  .safe .sw-red   { background: var(--c-orange); }
+  .safe .sw-green { background: var(--c-green); }
+  .safe .sw-blue  { background: var(--c-blue); }
+  .safe .sw-yellow{ background: var(--c-yellow); }
+  .safe .sw-gray  { background: #8C8C8C; }
+
+  .safe .lg-red   { background: var(--c-orange); }
+  .safe .lg-green { background: var(--c-green); }
+  .safe .lg-blue  { background: var(--c-blue); }
+
+  .safe .bar--a { height:50px; background: var(--c-orange); border-color: var(--c-orange); }
+  .safe .bar--b { height:80px; background: var(--c-green);  border-color: var(--c-green); }
+  .safe .bar--c { height:35px; background: var(--c-blue);   border-color: var(--c-blue); }
+
+  .safe .hm-3 { background: var(--c-orange); color:#fff; }
+  .safe .hm-2 { background: var(--c-yellow); }
+  .safe .hm-1 { background: var(--c-green); color:#fff; }
+
+  /* Add visual cue differences to legend dots */
+  .safe .lg-red { border-style: dashed; }
+  .safe .lg-green { border-radius: 50%; }
+  .safe .lg-blue { box-shadow: inset 0 0 0 3px rgba(255,255,255,.5); }
+
+  /* Helpers */
+  .mb8{ margin-bottom:8px; }
+  .mb12{ margin-bottom:12px; }
+  .mt6{ margin-top:6px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Colorblindness Test Page — Original vs. Colorblind-Friendly</h1>
+  <p>Left shows common “red/green” + lower-contrast choices. Right remaps to a colorblind-friendly palette and adds non-color cues.</p>
+</header>
+
+<div class="wrap">
+  <!-- LEFT: Original -->
+  <div class="col orig" aria-labelledby="h-orig">
+    <header><h2 id="h-orig">Original Colors</h2></header>
+
+    <div class="section">
+      <h3>Status Badges</h3>
+      <div class="row">
+        <span class="badge badge--ok">Success</span>
+        <span class="badge badge--error">Error</span>
+        <span class="badge badge--warn">Warning</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Buttons</h3>
+      <div class="row">
+        <a href="#" class="btn btn--primary">Primary</a>
+        <a href="#" class="btn btn--danger">Danger</a>
+        <a href="#" class="btn">Default</a>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Alerts (color as primary cue)</h3>
+      <div class="row" style="flex-direction:column; align-items:stretch;">
+        <div class="alert alert--ok mb8"><span class="ico"></span>Operation completed successfully.</div>
+        <div class="alert alert--error mb8"><span class="ico"></span>There was an error processing your request.</div>
+        <div class="alert alert--warn"><span class="ico"></span>Be careful—double-check your entries.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Links using color only</h3>
+      <p class="mb12">These links depend on color and have no underline: <a href="#">Learn more</a> · <a href="#">Details</a> · <a href="#">Contact</a></p>
+      <p class="low-contrast">This paragraph uses intentionally low-contrast text to mimic a common issue.</p>
+    </div>
+
+    <div class="section">
+      <h3>Legend & Bars</h3>
+      <div class="legend mb8">
+        <span><span class="dot lg-red"></span>Series A</span>
+        <span><span class="dot lg-green"></span>Series B</span>
+        <span><span class="dot lg-blue"></span>Series C</span>
+      </div>
+      <div class="bars">
+        <div class="bar bar--a"></div>
+        <div class="bar bar--b"></div>
+        <div class="bar bar--c"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Swatches</h3>
+      <div class="swatches">
+        <div class="sw sw-red" title="Red"></div>
+        <div class="sw sw-green" title="Green"></div>
+        <div class="sw sw-blue" title="Blue"></div>
+        <div class="sw sw-yellow" title="Yellow"></div>
+        <div class="sw sw-gray" title="Gray"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Heatmap-like Cells</h3>
+      <table class="table">
+        <tr><th>Metric</th><th>Score</th></tr>
+        <tr><td>Alpha</td><td class="hm-3">3</td></tr>
+        <tr><td>Bravo</td><td class="hm-2">2</td></tr>
+        <tr><td>Charlie</td><td class="hm-1">1</td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <h3>Form Focus (subtle)</h3>
+      <label class="mt6">Name</label>
+      <input type="text" placeholder="Jane Doe" />
+      <label class="mt6">Status</label>
+      <select>
+        <option>Active</option><option>Pending</option><option>Disabled</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- RIGHT: Colorblind-friendly -->
+  <div class="col safe" aria-labelledby="h-safe">
+    <header><h2 id="h-safe">Colorblind-Friendly Colors + Non-Color Cues</h2></header>
+
+    <div class="section">
+      <h3>Status Badges</h3>
+      <div class="row">
+        <span class="badge badge--ok">✔ Success</span>
+        <span class="badge badge--error stripe">✖ Error</span>
+        <span class="badge badge--warn dotty">⚠ Warning</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Buttons</h3>
+      <div class="row">
+        <a href="#" class="btn btn--primary">Primary</a>
+        <a href="#" class="btn btn--danger">Danger</a>
+        <a href="#" class="btn">Default</a>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Alerts (icons + safer hues)</h3>
+      <div class="row" style="flex-direction:column; align-items:stretch;">
+        <div class="alert alert--ok mb8"><span class="ico"></span>Operation completed successfully.</div>
+        <div class="alert alert--error mb8"><span class="ico"></span>There was an error processing your request.</div>
+        <div class="alert alert--warn"><span class="ico"></span>Be careful—double-check your entries.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Links are underlined</h3>
+      <p class="mb12">Links have underlines and safer blue: <a href="#">Learn more</a> · <a href="#">Details</a> · <a href="#">Contact</a></p>
+      <p class="low-contrast">This paragraph’s color is adjusted for better contrast.</p>
+    </div>
+
+    <div class="section">
+      <h3>Legend & Bars (distinct shapes)</h3>
+      <div class="legend mb8">
+        <span><span class="dot lg-red"></span>Series A (dashed)</span>
+        <span><span class="dot lg-green"></span>Series B (round)</span>
+        <span><span class="dot lg-blue"></span>Series C (ring)</span>
+      </div>
+      <div class="bars">
+        <div class="bar bar--a stripe" title="striped"></div>
+        <div class="bar bar--b" title="solid"></div>
+        <div class="bar bar--c dotty" title="dotted"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Swatches</h3>
+      <div class="swatches">
+        <div class="sw sw-red stripe" title="Remapped orange"></div>
+        <div class="sw sw-green" title="Safe green"></div>
+        <div class="sw sw-blue" title="Safe blue"></div>
+        <div class="sw sw-yellow" title="Safe yellow"></div>
+        <div class="sw sw-gray" title="Neutral gray"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Heatmap-like Cells</h3>
+      <table class="table">
+        <tr><th>Metric</th><th>Score</th></tr>
+        <tr><td>Alpha</td><td class="hm-3">3 ▲</td></tr>
+        <tr><td>Bravo</td><td class="hm-2">2 •</td></tr>
+        <tr><td>Charlie</td><td class="hm-1">1 ▼</td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <h3>Form Focus (highly visible)</h3>
+      <label class="mt6">Name</label>
+      <input type="text" placeholder="Jane Doe" />
+      <label class="mt6">Status</label>
+      <select>
+        <option>Active</option><option>Pending</option><option>Disabled</option>
+      </select>
+      <p class="mt6" style="color:var(--muted); font-size:13px;">Focus uses a strong outline color and offset.</p>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
